@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#09090b" />
+  <title>Devilz Coin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        colors: { ink: '#09090B', panel: '#111114', crimson: '#E11D48', ember: '#F59E0B' },
+        fontFamily: { sans: ['DM Sans', 'sans-serif'], display: ['Space Grotesk', 'sans-serif'] }
+      }}
+    };
+  </script>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { background: #09090b; color: #f4f4f5; font-family: 'DM Sans', sans-serif; }
+    .bg-grid { background-image: linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px); background-size: 34px 34px; }
+    .glass { background: linear-gradient(145deg, rgba(24,24,27,.92), rgba(15,15,18,.88)); border: 1px solid rgba(255,255,255,.075); box-shadow: 0 18px 55px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.025); }
+    .kpi { transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease; }
+    .kpi:hover { transform: translateY(-3px); border-color: rgba(225,29,72,.35); box-shadow: 0 18px 45px rgba(225,29,72,.08); }
+    .field { width: 100%; background: #09090b; border: 1px solid #303036; border-radius: 10px; padding: 11px 12px; color: #f4f4f5; outline: none; transition: border .2s, box-shadow .2s; }
+    .field:focus { border-color: #e11d48; box-shadow: 0 0 0 3px rgba(225,29,72,.12); }
+    .field::placeholder { color: #686871; }
+    select.field { cursor: pointer; }
+    .label { display:block; color:#a1a1aa; font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; margin-bottom:7px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:10px; padding:10px 14px; font-size:13px; font-weight:700; transition:all .2s; }
+    .btn-primary { background:#e11d48; color:white; box-shadow:0 7px 22px rgba(225,29,72,.2); }
+    .btn-primary:hover { background:#be123c; transform:translateY(-1px); }
+    .btn-muted { background:#202025; border:1px solid #35353d; color:#e4e4e7; }
+    .btn-muted:hover { background:#2b2b32; }
+    .btn-danger { background:rgba(225,29,72,.1); border:1px solid rgba(225,29,72,.28); color:#fb7185; }
+    .btn-danger:hover { background:rgba(225,29,72,.18); }
+    .pill { display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:5px 9px; font-size:10px; font-weight:800; letter-spacing:.04em; white-space:nowrap; }
+    .type-coin { color:#fda4af; background:rgba(225,29,72,.13); border:1px solid rgba(225,29,72,.22); }
+    .type-payout { color:#86efac; background:rgba(34,197,94,.1); border:1px solid rgba(34,197,94,.2); }
+    .type-bonus { color:#fcd34d; background:rgba(245,158,11,.1); border:1px solid rgba(245,158,11,.22); }
+    .type-adjust { color:#c4b5fd; background:rgba(139,92,246,.1); border:1px solid rgba(139,92,246,.22); }
+    .table-wrap { overflow-x:auto; }
+    table { border-collapse:collapse; min-width:1050px; width:100%; }
+    th { color:#85858f; font-size:10px; letter-spacing:.09em; text-transform:uppercase; font-weight:800; text-align:left; padding:13px 14px; background:rgba(255,255,255,.018); }
+    td { padding:14px; border-top:1px solid rgba(255,255,255,.055); font-size:12px; color:#d4d4d8; vertical-align:middle; }
+    tbody tr { transition:background .15s; }
+    tbody tr:hover { background:rgba(255,255,255,.025); }
+    .muted { color:#85858f; }
+    .glow-dot { box-shadow:0 0 10px rgba(34,197,94,.8); }
+    .modal-backdrop { background:rgba(0,0,0,.72); backdrop-filter:blur(8px); }
+    @media (max-width:640px) { .mobile-stack { flex-direction:column; align-items:stretch; } .mobile-full { width:100%; } }
+  </style>
+</head>
+<body class="min-h-screen bg-grid">
+  <div class="pointer-events-none fixed inset-0 overflow-hidden">
+    <div class="absolute -top-48 right-[-8rem] h-[28rem] w-[28rem] rounded-full bg-rose-700/10 blur-[110px]"></div>
+    <div class="absolute bottom-0 left-[-10rem] h-[25rem] w-[25rem] rounded-full bg-amber-500/5 blur-[110px]"></div>
+  </div>
+
+  <main class="relative mx-auto max-w-[1500px] px-4 py-7 sm:px-6 lg:px-8">
+    <header class="mb-8 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="flex h-12 w-12 items-center justify-center rounded-2xl border border-rose-500/30 bg-rose-500/10 shadow-lg shadow-rose-950/30">
+          <svg viewBox="0 0 48 48" class="h-8 w-8" fill="none" aria-hidden="true">
+            <path d="M9 9c5 2 8 5 10 10l5-5 5 5c2-5 5-8 10-10-1 8-2 13-6 17 2 4 1 9-3 12l-6-4-6 4c-4-3-5-8-3-12C11 22 10 17 9 9Z" stroke="#fb7185" stroke-width="2.3" stroke-linejoin="round"/>
+            <path d="M24 19c-4 5-4 9 0 13 4-4 4-8 0-13Z" fill="#F59E0B"/>
+            <path d="M19 31c1 4 3 6 5 7 2-1 4-3 5-7" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">Devilz <span class="text-rose-500">Coin</span> Dashboard</h1>
+            <span class="pill border border-emerald-500/20 bg-emerald-500/10 text-emerald-400"><span class="glow-dot h-1.5 w-1.5 rounded-full bg-emerald-400"></span> LIVE LEDGER</span>
+          </div>
+          <p class="mt-1 text-xs text-zinc-500">Coin operations · commissions · payout tracking</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 rounded-xl border border-white/10 bg-zinc-900/70 px-3 py-2 text-xs text-zinc-400">
+        <i data-lucide="shield-check" class="h-4 w-4 text-amber-400"></i>
+        <span>Saved locally on this device</span>
+      </div>
+    </header>
+
+    <section class="mb-7">
+      <div class="mb-3 flex items-center justify-between">
+        <div><p class="text-xs font-bold uppercase tracking-[.18em] text-zinc-500">Overview</p><h2 class="mt-1 font-display text-lg font-semibold">Your numbers at a glance</h2></div>
+        <span id="transactionCount" class="text-xs text-zinc-500">0 transactions</span>
+      </div>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        <article class="glass kpi rounded-2xl p-4">
+          <div class="flex items-center justify-between"><span class="text-xs font-semibold text-zinc-400">Total Coin Loaded</span><span class="rounded-lg bg-rose-500/10 p-2 text-rose-400"><i data-lucide="coins" class="h-4 w-4"></i></span></div>
+          <p id="kpiCoins" class="mt-4 font-display text-2xl font-bold tabular-nums">0</p><p class="mt-1 text-[11px] text-zinc-500">Coin Load + Bonus Load</p>
+        </article>
+        <article class="glass kpi rounded-2xl p-4">
+          <div class="flex items-center justify-between"><span class="text-xs font-semibold text-zinc-400">Total Base Value</span><span class="rounded-lg bg-amber-500/10 p-2 text-amber-400"><i data-lucide="wallet" class="h-4 w-4"></i></span></div>
+          <p id="kpiBase" class="mt-4 font-display text-2xl font-bold tabular-nums">₹0.00</p><p class="mt-1 text-[11px] text-zinc-500">Recorded transaction value</p>
+        </article>
+        <article class="glass kpi rounded-2xl p-4">
+          <div class="flex items-center justify-between"><span class="text-xs font-semibold text-zinc-400">Total Commission</span><span class="rounded-lg bg-orange-500/10 p-2 text-orange-400"><i data-lucide="badge-percent" class="h-4 w-4"></i></span></div>
+          <p id="kpiCommission" class="mt-4 font-display text-2xl font-bold tabular-nums">₹0.00</p><p class="mt-1 text-[11px] text-zinc-500">Auto-calculated or overridden</p>
+        </article>
+        <article class="glass kpi rounded-2xl p-4">
+          <div class="flex items-center justify-between"><span class="text-xs font-semibold text-zinc-400">Total Payout</span><span class="rounded-lg bg-sky-500/10 p-2 text-sky-400"><i data-lucide="banknote" class="h-4 w-4"></i></span></div>
+          <p id="kpiPayout" class="mt-4 font-display text-2xl font-bold tabular-nums">₹0.00</p><p class="mt-1 text-[11px] text-zinc-500">Payouts recorded</p>
+        </article>
+        <article class="glass kpi rounded-2xl p-4">
+          <div class="flex items-center justify-between"><span class="text-xs font-semibold text-zinc-400">Outstanding Balance</span><span class="rounded-lg bg-emerald-500/10 p-2 text-emerald-400"><i data-lucide="scale" class="h-4 w-4"></i></span></div>
+          <p id="kpiOutstanding" class="mt-4 font-display text-2xl font-bold tabular-nums">₹0.00</p><p id="balanceCaption" class="mt-1 text-[11px] text-zinc-500">No balance due</p>
+        </article>
+      </div>
+      <p class="mt-3 text-[11px] text-zinc-600">Balance formula: Base Value + Commission − Payouts. Adjustments can be entered as positive or negative values.</p>
+    </section>
+
+    <section class="glass mb-7 rounded-2xl p-4 sm:p-6">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div><p class="text-xs font-bold uppercase tracking-[.18em] text-zinc-500">Transaction entry</p><h2 id="formHeading" class="mt-1 font-display text-xl font-bold">Add a transaction</h2></div>
+        <span id="editNotice" class="hidden pill type-adjust">Editing existing transaction</span>
+      </div>
+      <form id="transactionForm" class="space-y-4">
+        <input type="hidden" id="editingId">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div><label class="label" for="type">Transaction Type</label><select id="type" class="field"><option value="Coin Load">Coin Load</option><option value="Payout">Payout</option><option value="Bonus Load">Bonus Load</option><option value="Adjustment">Adjustment</option></select></div>
+          <div><label class="label" for="coins">Coins Loaded</label><input id="coins" class="field" type="number" min="0" step="any" placeholder="e.g. 11000"></div>
+          <div><label class="label" for="rate">Exchange Rate (₹ per coin)</label><input id="rate" class="field" type="number" min="0" step="any" placeholder="Enter rate"></div>
+          <div class="flex items-end pb-1"><label class="flex cursor-pointer items-center gap-2 text-xs text-zinc-400"><input id="keepRate" type="checkbox" class="h-4 w-4 accent-rose-500"> Keep last used rate</label></div>
+          <div><label class="label" for="commission">Commission (₹)</label><input id="commission" class="field" type="number" step="any" placeholder="Auto-calculated"></div>
+          <div><label class="label" for="baseValue">Base Value (₹)</label><input id="baseValue" class="field" type="number" step="any" placeholder="Coins × rate"></div>
+          <div><label class="label" for="payout">Payout Amount (₹)</label><input id="payout" class="field" type="number" step="any" placeholder="Enter payout amount"></div>
+          <div><label class="label" for="dateTime">Date &amp; Time</label><input id="dateTime" class="field" type="datetime-local" required></div>
+          <div class="sm:col-span-2 lg:col-span-4"><label class="label" for="details">Details / Notes</label><input id="details" class="field" type="text" maxlength="180" placeholder="Buyer name, platform, reference ID, or notes"></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-white/5 pt-4">
+          <p id="liveCalc" class="text-xs text-zinc-500">Commission preview: <span class="font-semibold text-amber-400">₹0.00</span> · Base value: <span class="font-semibold text-zinc-300">₹0.00</span></p>
+          <div class="flex gap-2">
+            <button type="button" id="cancelEdit" class="btn btn-muted hidden"><i data-lucide="x" class="h-4 w-4"></i> Cancel</button>
+            <button type="submit" class="btn btn-primary"><i data-lucide="plus" class="h-4 w-4"></i><span id="submitText">Save Transaction</span></button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="glass overflow-hidden rounded-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-6">
+        <div><p class="text-xs font-bold uppercase tracking-[.18em] text-zinc-500">Ledger</p><h2 class="mt-1 font-display text-xl font-bold">Transaction History</h2></div>
+        <div class="flex flex-wrap gap-2">
+          <button id="exportBtn" class="btn btn-muted"><i data-lucide="download" class="h-4 w-4"></i> Export CSV</button>
+          <button id="clearBtn" class="btn btn-danger"><i data-lucide="trash-2" class="h-4 w-4"></i> Clear All Data</button>
+        </div>
+      </div>
+      <div class="flex flex-col gap-3 border-y border-white/5 bg-black/10 p-4 sm:flex-row">
+        <div class="relative flex-1"><i data-lucide="search" class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500"></i><input id="searchInput" class="field pl-9" type="search" placeholder="Search buyer, notes, type, date..."></div>
+        <select id="filterType" class="field sm:max-w-[210px]"><option value="All">All transaction types</option><option>Coin Load</option><option>Payout</option><option>Bonus Load</option><option>Adjustment</option></select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date &amp; Time</th><th>Type</th><th>Details / Notes</th><th>Coins Loaded</th><th>Rate</th><th>Base Value</th><th>Commission</th><th>Amount / Payout</th><th>Actions</th></tr></thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </div>
+      <div id="emptyState" class="hidden px-6 py-14 text-center">
+        <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-zinc-800 text-zinc-500"><i data-lucide="receipt-text" class="h-5 w-5"></i></div>
+        <p class="font-semibold text-zinc-300">No transactions found</p><p class="mt-1 text-xs text-zinc-500">Add a transaction or adjust your search/filter.</p>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-white/5 px-4 py-3 text-[11px] text-zinc-500 sm:px-6"><span id="ledgerCount">Showing 0 transactions</span><span>Stored in this browser · <span class="text-zinc-400">Devilz Coin</span></span></div>
+    </section>
+    <footer class="py-6 text-center text-[10px] tracking-wide text-zinc-700">DEVILZ COIN DASHBOARD <span class="px-1 text-rose-900">•</span> PRIVATE LOCAL LEDGER</footer>
+  </main>
+
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 hidden -translate-x-1/2 rounded-xl border border-white/10 bg-zinc-800 px-4 py-3 text-sm text-zinc-100 shadow-2xl"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'devilzCoinDashboard.transactions.v1';
+      const RATE_KEY = 'devilzCoinDashboard.lastRate.v1';
+      const $ = id => document.getElementById(id);
+      const form = $('transactionForm');
+      let transactions = loadTransactions();
+      let toastTimer;
+
+      function loadTransactions() {
+        try {
+          const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+          return Array.isArray(value) ? value : [];
+        } catch (error) {
+          console.error('Could not read saved transactions:', error);
+          return [];
+        }
+      }
+      function persist() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions)); }
+        catch (error) { showToast('Could not save. Browser storage may be full.'); }
+      }
+      function number(value) { const n = Number(value); return Number.isFinite(n) ? n : 0; }
+      function money(value) {
+        return new Intl.NumberFormat('en-IN', { style:'currency', currency:'INR', minimumFractionDigits:2, maximumFractionDigits:2 }).format(number(value));
+      }
+      function coinsFormat(value) { return new Intl.NumberFormat('en-IN', { maximumFractionDigits:4 }).format(number(value)); }
+      function esc(value) {
+        return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+      }
+      function localDateTimeValue(date = new Date()) {
+        const offset = date.getTimezoneOffset();
+        return new Date(date.getTime() - offset * 60000).toISOString().slice(0,16);
+      }
+      function formatDate(value) {
+        if (!value) return '—';
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+      }
+      function typeClass(type) {
+        return ({'Coin Load':'type-coin','Payout':'type-payout','Bonus Load':'type-bonus','Adjustment':'type-adjust'})[type] || 'type-adjust';
+      }
+      function showToast(message) {
+        const el = $('toast'); el.textContent = message; el.classList.remove('hidden');
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+      function calcCommission(coins) { return (number(coins) / 11000) * 3000; }
+      function updatePreview() {
+        const coins = number($('coins').value), rate = number($('rate').value);
+        const commission = calcCommission(coins), base = coins * rate;
+        $('liveCalc').innerHTML = `Commission preview: <span class="font-semibold text-amber-400">${money(commission)}</span> · Base value: <span class="font-semibold text-zinc-300">${money(base)}</span>`;
+        if (!$('commission').dataset.manual) $('commission').value = coins ? commission.toFixed(2) : '';
+        if (!$('baseValue').dataset.manual) $('baseValue').value = coins && rate ? base.toFixed(2) : '';
+      }
+      function resetForm() {
+        form.reset(); $('editingId').value = ''; $('dateTime').value = localDateTimeValue();
+        $('commission').dataset.manual = ''; $('baseValue').dataset.manual = '';
+        $('formHeading').textContent = 'Add a transaction'; $('submitText').textContent = 'Save Transaction';
+        $('cancelEdit').classList.add('hidden'); $('editNotice').classList.add('hidden');
+        $('keepRate').checked = false;
+        const lastRate = localStorage.getItem(RATE_KEY);
+        if (lastRate) $('rate').value = lastRate;
+        updatePreview();
+      }
+      function render() {
+        const totalCoins = transactions.reduce((sum,t) => sum + (['Coin Load','Bonus Load'].includes(t.type) ? number(t.coins) : 0), 0);
+        const totalBase = transactions.reduce((sum,t) => sum + number(t.baseValue), 0);
+        const totalCommission = transactions.reduce((sum,t) => sum + number(t.commission), 0);
+        const totalPayout = transactions.reduce((sum,t) => sum + number(t.payout), 0);
+        const outstanding = totalBase + totalCommission - totalPayout;
+        $('kpiCoins').textContent = coinsFormat(totalCoins);
+        $('kpiBase').textContent = money(totalBase);
+        $('kpiCommission').textContent = money(totalCommission);
+        $('kpiPayout').textContent = money(totalPayout);
+        $('kpiOutstanding').textContent = money(outstanding);
+        $('kpiOutstanding').className = `mt-4 font-display text-2xl font-bold tabular-nums ${outstanding > 0.005 ? 'text-rose-400' : outstanding < -0.005 ? 'text-emerald-400' : 'text-emerald-400'}`;
+        $('balanceCaption').textContent = outstanding > 0.005 ? 'Balance owed / outstanding' : outstanding < -0.005 ? 'Payout exceeds recorded due' : 'Settled · no balance due';
+        $('balanceCaption').className = `mt-1 text-[11px] ${outstanding > 0.005 ? 'text-rose-400' : 'text-emerald-500'}`;
+        $('transactionCount').textContent = `${transactions.length} transaction${transactions.length === 1 ? '' : 's'}`;
+
+        const query = $('searchInput').value.trim().toLowerCase(), filter = $('filterType').value;
+        const visible = [...transactions].sort((a,b) => new Date(b.dateTime) - new Date(a.dateTime)).filter(t => {
+          const matchesType = filter === 'All' || t.type === filter;
+          const haystack = [t.type,t.details,t.dateTime,t.coins,t.rate,t.baseValue,t.commission,t.payout].join(' ').toLowerCase();
+          return matchesType && haystack.includes(query);
+        });
+        $('ledgerBody').innerHTML = visible.map(t => `
+          <tr>
+            <td class="whitespace-nowrap text-zinc-400">${esc(formatDate(t.dateTime))}</td>
+            <td><span class="pill ${typeClass(t.type)}">${esc(t.type)}</span></td>
+            <td class="max-w-[220px]"><div class="truncate text-zinc-200" title="${esc(t.details || '')}">${esc(t.details || '—')}</div></td>
+            <td class="tabular-nums">${t.coins ? esc(coinsFormat(t.coins)) : '—'}</td>
+            <td class="tabular-nums">${t.rate ? money(t.rate) : '—'}</td>
+            <td class="tabular-nums">${money(t.baseValue)}</td>
+            <td class="tabular-nums text-amber-400">${money(t.commission)}</td>
+            <td class="tabular-nums ${number(t.payout) ? 'text-emerald-400' : ''}">${money(t.payout)}</td>
+            <td><div class="flex items-center gap-1">
+              <button class="rounded-lg p-2 text-zinc-400 hover:bg-sky-500/10 hover:text-sky-300" title="Edit" aria-label="Edit transaction" data-action="edit" data-id="${esc(t.id)}"><i data-lucide="pencil" class="h-4 w-4"></i></button>
+              <button class="rounded-lg p-2 text-zinc-400 hover:bg-rose-500/10 hover:text-rose-400" title="Delete" aria-label="Delete transaction" data-action="delete" data-id="${esc(t.id)}"><i data-lucide="trash-2" class="h-4 w-4"></i></button>
+            </div></td>
+          </tr>`).join('');
+        $('emptyState').classList.toggle('hidden', visible.length !== 0);
+        $('ledgerCount').textContent = `Showing ${visible.length} of ${transactions.length} transaction${transactions.length === 1 ? '' : 's'}`;
+        if (window.lucide) lucide.createIcons();
+      }
+      function startEdit(id) {
+        const t = transactions.find(item => item.id === id); if (!t) return;
+        $('editingId').value = t.id; $('type').value = t.type; $('coins').value = t.coins ?? '';
+        $('rate').value = t.rate ?? ''; $('commission').value = t.commission ?? '';
+        $('baseValue').value = t.baseValue ?? ''; $('payout').value = t.payout ?? '';
+        $('dateTime').value = t.dateTime || localDateTimeValue(); $('details').value = t.details || '';
+        $('commission').dataset.manual = 'true'; $('baseValue').dataset.manual = 'true';
+        $('formHeading').textContent = 'Edit transaction'; $('submitText').textContent = 'Update Transaction';
+        $('cancelEdit').classList.remove('hidden'); $('editNotice').classList.remove('hidden');
+        updatePreview(); window.scrollTo({top:0,behavior:'smooth'});
+      }
+      function deleteTransaction(id) {
+        const t = transactions.find(item => item.id === id); if (!t) return;
+        if (!confirm(`Delete this ${t.type} transaction${t.details ? ` (${t.details})` : ''}? This cannot be undone.`)) return;
+        transactions = transactions.filter(item => item.id !== id); persist(); render(); showToast('Transaction deleted.');
+        if ($('editingId').value === id) resetForm();
+      }
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const type = $('type').value, coins = number($('coins').value), rate = number($('rate').value);
+        const isPayout = type === 'Payout';
+        const hasAnyValue = coins || rate || number($('commission').value) || number($('baseValue').value) || number($('payout').value);
+        if (!hasAnyValue) { showToast('Enter at least one transaction amount.'); return; }
+        if (!isPayout && type !== 'Adjustment' && coins <= 0) { showToast('Enter a coin amount greater than zero.'); $('coins').focus(); return; }
+        if (!$('dateTime').value) { showToast('Please choose a transaction date and time.'); return; }
+        const id = $('editingId').value || (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
+        const existing = transactions.find(t => t.id === id);
+        const record = {
+          id, type, coins, rate,
+          commission: number($('commission').value),
+          baseValue: number($('baseValue').value),
+          payout: number($('payout').value),
+          dateTime: $('dateTime').value,
+          details: $('details').value.trim(),
+          createdAt: existing?.createdAt || new Date().toISOString()
+        };
+        if (type === 'Payout') {
+          record.coins = 0;
+          if (!record.payout) { showToast('Enter a payout amount for this transaction.'); $('payout').focus(); return; }
+          record.baseValue = 0; record.commission = 0;
+        }
+        if (type === 'Adjustment' && !hasAnyValue) { showToast('Enter an adjustment amount.'); return; }
+        if (existing) transactions = transactions.map(t => t.id === id ? record : t);
+        else transactions.push(record);
+        if ($('keepRate').checked && rate > 0) localStorage.setItem(RATE_KEY, String(rate));
+        else localStorage.removeItem(RATE_KEY);
+        persist(); render(); resetForm(); showToast(existing ? 'Transaction updated.' : 'Transaction saved.');
+      });
+      $('coins').addEventListener('input', () => { $('commission').dataset.manual = ''; $('baseValue').dataset.manual = ''; updatePreview(); });
+      $('rate').addEventListener('input', () => { $('baseValue').dataset.manual = ''; updatePreview(); });
+      $('commission').addEventListener('input', () => { $('commission').dataset.manual = 'true'; });
+      $('baseValue').addEventListener('input', () => { $('baseValue').dataset.manual = 'true'; });
+      $('type').addEventListener('change', () => {
+        if ($('type').value === 'Payout') { $('coins').value = ''; $('commission').value = ''; $('baseValue').value = ''; $('commission').dataset.manual = 'true'; $('baseValue').dataset.manual = 'true'; }
+        else { $('commission').dataset.manual = ''; $('baseValue').dataset.manual = ''; updatePreview(); }
+      });
+      $('cancelEdit').addEventListener('click', resetForm);
+      $('ledgerBody').addEventListener('click', event => {
+        const button = event.target.closest('button[data-action]'); if (!button) return;
+        if (button.dataset.action === 'edit') startEdit(button.dataset.id);
+        if (button.dataset.action === 'delete') deleteTransaction(button.dataset.id);
+      });
+      $('searchInput').addEventListener('input', render);
+      $('filterType').addEventListener('change', render);
+      $('clearBtn').addEventListener('click', () => {
+        if (!transactions.length) { showToast('There is no data to clear.'); return; }
+        if (!confirm(`Clear all ${transactions.length} saved transactions? This action cannot be undone.`)) return;
+        transactions = []; persist(); render(); resetForm(); showToast('All transaction data cleared.');
+      });
+      $('exportBtn').addEventListener('click', () => {
+        if (!transactions.length) { showToast('No transactions to export.'); return; }
+        const columns = ['Date & Time','Transaction Type','Details / Notes','Coins Loaded','Exchange Rate','Base Value','Commission','Payout Amount'];
+        const rows = transactions.map(t => [t.dateTime,t.type,t.details,t.coins,t.rate,t.baseValue,t.commission,t.payout]);
+        const csvCell = value => `"${String(value ?? '').replace(/"/g,'""')}"`;
+        const csv = [columns,...rows].map(row => row.map(csvCell).join(',')).join('\r\n');
+        const blob = new Blob(['\uFEFF' + csv], {type:'text/csv;charset=utf-8;'});
+        const url = URL.createObjectURL(blob), link = document.createElement('a');
+        link.href = url; link.download = `devilz-coin-transactions-${new Date().toISOString().slice(0,10)}.csv`;
+        document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+        showToast('CSV export downloaded.');
+      });
+
+      $('dateTime').value = localDateTimeValue();
+      const savedRate = localStorage.getItem(RATE_KEY); if (savedRate) $('rate').value = savedRate;
+      updatePreview(); render();
+      if (window.lucide) lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
